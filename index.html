@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8ff">
+  <title>组合探险队 · 一起发现乘法的魔法</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #20233d;
+      --muted: #727791;
+      --purple: #6b55e8;
+      --purple-dark: #4a37ba;
+      --lavender: #f0edff;
+      --mint: #dff7ec;
+      --yellow: #fff3cc;
+      --paper: #ffffff;
+      --line: #e8e9f2;
+      --shadow: 0 16px 45px rgba(48, 47, 93, .09);
+      font-family: ui-rounded, "Avenir Next", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 9% 0%, #ebe8ff 0, transparent 33rem),
+        radial-gradient(ellipse at 92% 24%, #e6f8f2 0, transparent 28rem),
+        #f7f8ff;
+    }
+
+    button, input { font: inherit; }
+    button { color: inherit; }
+
+    .page { width: min(1120px, calc(100% - 36px)); margin: 0 auto; padding: 26px 0 52px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 32px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 850; letter-spacing: -.03em; }
+    .brand-mark { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 15px; background: var(--purple); color: white; font-size: 23px; box-shadow: 0 7px 18px #6b55e844; }
+    .top-note { color: var(--muted); font-size: 13px; font-weight: 650; }
+
+    .hero { display: grid; grid-template-columns: 1.15fr .85fr; align-items: center; gap: 30px; margin-bottom: 28px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 7px; color: var(--purple-dark); font-size: 13px; font-weight: 800; letter-spacing: .04em; }
+    h1 { max-width: 660px; margin: 12px 0 14px; font-size: clamp(36px, 5vw, 58px); line-height: 1.08; letter-spacing: -.055em; }
+    h1 span { color: var(--purple); }
+    .hero-copy { max-width: 590px; margin: 0; color: var(--muted); font-size: 16px; line-height: 1.8; }
+    .hero-card { position: relative; overflow: hidden; min-height: 210px; padding: 25px; border: 1px solid #fff; border-radius: 28px; background: linear-gradient(135deg, #fff 10%, #f0edff 100%); box-shadow: var(--shadow); }
+    .hero-card::after { position: absolute; right: -24px; bottom: -50px; width: 190px; height: 190px; border: 26px solid #dcd6ff; border-radius: 50%; content: ""; opacity: .65; }
+    .hero-card-title { position: relative; z-index: 1; margin: 0 0 8px; color: var(--muted); font-size: 13px; font-weight: 750; }
+    .hero-equation { position: relative; z-index: 1; margin: 0; font-size: clamp(27px, 4vw, 39px); font-weight: 900; letter-spacing: -.04em; }
+    .hero-equation b { color: var(--purple); }
+    .hero-icons { position: relative; z-index: 1; display: flex; gap: 9px; margin-top: 20px; font-size: 27px; }
+    .hero-icons span { display: grid; width: 46px; height: 46px; place-items: center; border: 1px solid #e8e4ff; border-radius: 15px; background: #fff; }
+
+    .lesson { overflow: hidden; border: 1px solid #ececf4; border-radius: 28px; background: var(--paper); box-shadow: var(--shadow); }
+    .lesson-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding: 25px 28px 20px; }
+    .lesson-label { margin: 0 0 7px; color: var(--purple); font-size: 12px; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; }
+    h2 { margin: 0; font-size: clamp(22px, 3vw, 30px); letter-spacing: -.035em; }
+    .lesson-description { margin: 8px 0 0; color: var(--muted); line-height: 1.65; }
+    .level-badge { flex: 0 0 auto; padding: 9px 13px; border-radius: 99px; background: var(--lavender); color: var(--purple-dark); font-size: 13px; font-weight: 800; }
+
+    .level-tabs { display: flex; gap: 9px; padding: 0 28px 22px; overflow-x: auto; }
+    .level-tab { flex: 0 0 auto; padding: 10px 15px; border: 1px solid var(--line); border-radius: 13px; background: white; color: var(--muted); cursor: pointer; font-size: 14px; font-weight: 750; transition: .18s ease; }
+    .level-tab:hover { border-color: #c9c1ff; color: var(--purple-dark); }
+    .level-tab[aria-pressed="true"] { border-color: var(--purple); background: var(--purple); color: white; box-shadow: 0 6px 15px #6b55e833; }
+
+    .activity { padding: 26px 28px 30px; background: #fafaff; border-top: 1px solid #f0f0f7; }
+    .instruction { display: flex; align-items: flex-start; gap: 12px; margin: 0 0 22px; padding: 14px 16px; border: 1px solid #e9e5ff; border-radius: 16px; background: #f4f2ff; color: #4e477e; line-height: 1.6; }
+    .instruction-icon { flex: 0 0 auto; font-size: 20px; }
+    .choices { display: grid; grid-template-columns: repeat(var(--step-count), minmax(0, 1fr)); gap: 14px; }
+    .choice-step { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 19px; background: white; }
+    .step-heading { display: flex; align-items: center; gap: 9px; margin-bottom: 13px; }
+    .step-number { display: grid; width: 27px; height: 27px; place-items: center; border-radius: 9px; background: var(--yellow); color: #795b00; font-size: 13px; font-weight: 900; }
+    .step-name { min-width: 0; font-size: 14px; font-weight: 800; }
+    .step-count { margin-left: auto; color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .option-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .option { display: flex; align-items: center; gap: 7px; min-height: 42px; padding: 7px 10px; border: 1px solid #e9eaf2; border-radius: 12px; background: #fff; cursor: pointer; font-size: 13px; font-weight: 700; transition: .16s ease; }
+    .option:hover { transform: translateY(-1px); border-color: #bfb6ff; }
+    .option[aria-pressed="true"] { border-color: var(--purple); background: var(--lavender); color: var(--purple-dark); box-shadow: 0 0 0 2px #6b55e81c; }
+    .option-emoji { font-size: 19px; }
+
+    .sample-row { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-top: 16px; padding: 15px 17px; border: 1px dashed #c9c5e7; border-radius: 16px; background: white; }
+    .sample-text { color: var(--muted); font-size: 14px; line-height: 1.5; }
+    .sample-text strong { color: var(--ink); }
+    .sample-result { color: var(--purple-dark); font-weight: 800; }
+    .small-button, .primary-button { border: 0; border-radius: 12px; cursor: pointer; font-weight: 800; transition: .18s ease; }
+    .small-button { flex: 0 0 auto; padding: 10px 13px; background: var(--lavender); color: var(--purple-dark); font-size: 13px; }
+    .small-button:hover { background: #e4dfff; }
+
+    .workshop { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 18px; }
+    .work-card { padding: 19px; border: 1px solid var(--line); border-radius: 19px; background: white; }
+    .work-title { margin: 0 0 6px; font-size: 16px; font-weight: 850; }
+    .work-hint { margin: 0 0 15px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .factor-inputs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .factor-group { display: flex; align-items: center; gap: 6px; }
+    .factor-input { width: 58px; height: 44px; border: 1.5px solid #dddfea; border-radius: 12px; background: #fff; color: var(--ink); text-align: center; font-size: 17px; font-weight: 850; }
+    .factor-input:focus, .answer-input:focus { outline: 3px solid #6b55e82c; border-color: var(--purple); }
+    .times { color: #aaaec0; font-weight: 900; }
+    .multiply-sign { color: var(--purple); font-size: 19px; font-weight: 900; }
+    .answer-input { width: 76px; height: 44px; border: 1.5px solid #dddfea; border-radius: 12px; text-align: center; font-size: 17px; font-weight: 850; }
+    .primary-button { margin-top: 14px; padding: 12px 17px; background: var(--purple); color: white; box-shadow: 0 6px 14px #6b55e833; }
+    .primary-button:hover { transform: translateY(-1px); background: var(--purple-dark); }
+    .feedback { min-height: 24px; margin: 11px 0 0; font-size: 13px; font-weight: 700; line-height: 1.55; }
+    .feedback.good { color: #178052; }
+    .feedback.try { color: #a45b00; }
+
+    .tree-card { display: flex; flex-direction: column; min-width: 0; }
+    .tree-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .tree-controls .small-button { padding: 9px 11px; }
+    .tree-diagram { max-height: min(70vh, 500px); overflow: auto; padding: 4px 5px 8px 0; }
+    .tree-start { display: inline-flex; align-items: center; padding: 6px 10px; border: 1px solid #e8e4ff; border-radius: 10px; background: #f4f2ff; color: var(--purple-dark); font-size: 12px; font-weight: 850; }
+    .tree-branches { list-style: none; margin: 3px 0 0 7px; padding: 0 0 2px 11px; border-left: 1.5px solid #d8d6e8; }
+    .tree-branches:not(.is-root) { display: flex; flex-flow: row wrap; align-items: flex-start; gap: 4px 8px; }
+    .tree-branches.is-root { display: flex; flex-direction: column; gap: 5px; margin-left: 3px; padding-left: 0; border-left: 0; }
+    .tree-branches.is-leaf-list { display: grid; grid-template-columns: repeat(2, max-content); gap: 3px 6px; }
+    .tree-branch { position: relative; margin: 4px 0 0; padding: 0; }
+    .tree-branch::before { position: absolute; top: 13px; left: -12px; width: 9px; border-top: 1.5px solid #d8d6e8; content: ""; }
+    .tree-branches.is-root > .tree-branch::before { display: none; }
+    .tree-branch-head { display: flex; align-items: center; gap: 5px; width: fit-content; max-width: 100%; }
+    .tree-node { max-width: 100%; padding: 4px 7px; border: 1px solid #e8e9f2; border-radius: 9px; background: #f8f8fc; color: #595d77; cursor: pointer; font-size: 12px; font-weight: 750; line-height: 1.35; overflow-wrap: anywhere; text-align: left; }
+    .tree-node:hover { border-color: #bfb6ff; }
+    .tree-node[aria-pressed="true"] { border-color: var(--purple); background: var(--lavender); color: var(--purple-dark); box-shadow: 0 0 0 2px #6b55e81c; }
+    .tree-node.is-leaf::after { margin-left: 5px; color: #178052; content: "· 终点"; font-weight: 750; }
+    .tree-toggle { display: grid; flex: 0 0 23px; width: 23px; height: 23px; place-items: center; border: 1px solid #e1e2ec; border-radius: 7px; background: white; color: var(--purple-dark); cursor: pointer; font-size: 14px; font-weight: 850; }
+    .tree-toggle:hover { border-color: #bfb6ff; background: var(--lavender); }
+    .tree-collapsed-note { margin: 5px 0 0 12px; color: var(--muted); font-size: 11px; }
+    .tree-observation { margin: 12px 0 0; padding: 10px 11px; border-radius: 11px; background: #f7f7fc; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .tree-total { margin: 10px 0 0; color: var(--purple-dark); font-size: 12px; font-weight: 850; }
+
+    .takeaway { display: grid; grid-template-columns: auto 1fr; gap: 15px; align-items: start; margin-top: 23px; padding: 19px 21px; border-radius: 19px; background: var(--mint); }
+    .takeaway-icon { font-size: 24px; }
+    .takeaway h3 { margin: 0 0 5px; font-size: 15px; }
+    .takeaway p { margin: 0; color: #456b59; font-size: 13px; line-height: 1.65; }
+    footer { padding: 19px 0 0; color: #9296aa; text-align: center; font-size: 12px; }
+
+    @media (max-width: 760px) {
+      .hero { grid-template-columns: 1fr; gap: 20px; }
+      .hero-card { min-height: 175px; }
+      .choices { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .page { width: min(100% - 22px, 1120px); padding-top: 16px; }
+      .topbar { margin-bottom: 23px; }
+      .top-note { max-width: 135px; text-align: right; line-height: 1.4; }
+      .lesson { border-radius: 21px; }
+      .lesson-head { padding: 20px 17px 17px; }
+      .level-tabs { padding: 0 17px 17px; }
+      .activity { padding: 19px 15px 21px; }
+      .level-badge { padding: 8px 10px; font-size: 12px; }
+      .sample-row { align-items: flex-start; flex-direction: column; }
+      .tree-diagram { max-height: min(60vh, 430px); }
+      .factor-group { gap: 4px; }
+      .factor-input { width: 49px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span><span>组合探险队</span></div>
+      <div class="top-note">一步一步，发现乘法的魔法</div>
+    </header>
+
+    <section class="hero" aria-labelledby="main-title">
+      <div>
+        <div class="eyebrow"><span aria-hidden="true">🚀</span> 数学探险 · 第 01 站</div>
+        <h1 id="main-title">好多种选法，<br><span>怎样数得又快又准？</span></h1>
+        <p class="hero-copy">亲手试一试，先找出完成任务的每一步，再把每一步的选法乘起来。准备好出发了吗？</p>
+      </div>
+      <aside class="hero-card" aria-label="乘法计数示例">
+        <p class="hero-card-title">两步选择的小秘密</p>
+        <p class="hero-equation"><b>3</b> 顶帽子 × <b>4</b> 件上衣<br>= <b>12</b> 种搭配</p>
+        <div class="hero-icons" aria-hidden="true"><span>🧢</span><span>👕</span><span>✨</span></div>
+      </aside>
+    </section>
+
+    <section class="lesson" aria-labelledby="lesson-title">
+      <div class="lesson-head">
+        <div>
+          <p class="lesson-label" id="level-label">LEVEL 1 · 热身</p>
+          <h2 id="lesson-title">探险队穿什么？</h2>
+          <p class="lesson-description" id="lesson-description"></p>
+        </div>
+        <div class="level-badge" id="progress-badge">探险 1 / 3</div>
+      </div>
+
+      <nav class="level-tabs" aria-label="选择探险关卡">
+        <button class="level-tab" type="button" data-level="0" aria-pressed="true">① 装备搭配</button>
+        <button class="level-tab" type="button" data-level="1" aria-pressed="false">② 野餐套餐</button>
+        <button class="level-tab" type="button" data-level="2" aria-pressed="false">③ 寻宝路线</button>
+      </nav>
+
+      <div class="activity">
+        <p class="instruction"><span class="instruction-icon" aria-hidden="true">💡</span><span id="instruction-text"></span></p>
+        <div class="choices" id="choices" style="--step-count: 2"></div>
+        <div class="sample-row">
+          <div class="sample-text" id="sample-text" aria-live="polite"></div>
+          <button class="small-button" id="sample-button" type="button">🎲 随机搭配一次</button>
+        </div>
+
+        <div class="workshop">
+          <section class="work-card tree-card" aria-labelledby="tree-title">
+            <h3 class="work-title" id="tree-title">🌳 每次选择都会长出分支</h3>
+            <p class="work-hint">每个 + / − 只操作这一层。逐条展开，比较不同路线后面的选项。</p>
+            <div class="tree-controls">
+              <button class="small-button" id="tree-reset" type="button" hidden>全部收起</button>
+            </div>
+            <div class="tree-diagram" id="tree-list" aria-label="实时选择树"></div>
+            <p class="tree-observation" id="tree-observation"></p>
+            <p class="tree-total" id="tree-total"></p>
+          </section>
+          <section class="work-card" aria-labelledby="work-title">
+            <h3 class="work-title" id="work-title">轮到你来计算</h3>
+            <p class="work-hint" id="work-hint">先数数每一步分别有几种选法，再把它们乘起来。</p>
+            <form id="answer-form">
+              <div class="factor-inputs" id="factor-inputs"></div>
+              <button class="primary-button" type="submit">检查我的算式 →</button>
+              <p class="feedback" id="feedback" aria-live="polite"></p>
+            </form>
+          </section>
+        </div>
+
+        <aside class="takeaway">
+          <span class="takeaway-icon" aria-hidden="true">🧠</span>
+          <div>
+            <h3>探险口诀</h3>
+            <p id="takeaway-text">一套装备要做几次选择？每一步有几种选法？如果每种选择都能自由搭配，就把各步的数量相乘。</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+    <footer>每一步都看清楚，乘法就能帮你数清楚 ✨</footer>
+  </main>
+
+  <script>
+    const levels = [
+      {
+        label: "LEVEL 1 · 热身",
+        title: "探险队穿什么？",
+        description: "帮探险家选一顶帽子，再搭配一件上衣。一套装备有多少种穿法？",
+        instruction: "点击每一栏里的一样东西，试着搭出一套装备。每顶帽子都可以配上每件上衣哦！",
+        steps: [
+          { name: "选一顶帽子", items: [{ emoji: "🧢", name: "蓝帽" }, { emoji: "👒", name: "黄帽" }, { emoji: "🎩", name: "红帽" }] },
+          { name: "选一件上衣", items: [{ emoji: "👕", name: "绿上衣" }, { emoji: "🦺", name: "橙背心" }, { emoji: "🥼", name: "白外套" }, { emoji: "🧥", name: "紫外套" }] }
+        ],
+        samplePrefix: "今天的装备：",
+        takeaway: "一套装备要做几次选择？每一步有几种选法？如果每种选择都能自由搭配，就把各步的数量相乘。"
+      },
+      {
+        label: "LEVEL 2 · 加一小步",
+        title: "设计一份探险野餐",
+        description: "野餐要选主食、饮料和水果。每一步都可以独立选择，一共有多少种套餐？",
+        instruction: "这次要做三次选择！看看每一栏有几样，再想想：每一种主食都能配上所有饮料和水果吗？",
+        steps: [
+          { name: "选一种主食", items: [{ emoji: "🥪", name: "三明治" }, { emoji: "🌮", name: "卷饼" }] },
+          { name: "选一种饮料", items: [{ emoji: "🥛", name: "牛奶" }, { emoji: "🧃", name: "果汁" }, { emoji: "💧", name: "清水" }] },
+          { name: "选一种水果", items: [{ emoji: "🍎", name: "苹果" }, { emoji: "🍌", name: "香蕉" }] }
+        ],
+        samplePrefix: "这份野餐有：",
+        takeaway: "多做一步选择，就多乘一个数。主食 × 饮料 × 水果，就能算出所有不同套餐。"
+      },
+      {
+        label: "LEVEL 3 · 探险挑战",
+        title: "规划寻宝路线",
+        description: "从营地出发，先选一条小路，再过一座桥，最后选一个宝箱。一共有多少条不同路线？",
+        instruction: "每条完整路线都要经过三个路段。注意：每选好前一段，下一段仍然有自己的几种选择。",
+        steps: [
+          { name: "选一条小路", items: [{ emoji: "🌲", name: "森林路" }, { emoji: "🏖️", name: "海边路" }, { emoji: "🏔️", name: "山间路" }] },
+          { name: "选一座桥", items: [{ emoji: "🌉", name: "木桥" }, { emoji: "🪨", name: "石桥" }] },
+          { name: "选一个宝箱", items: [{ emoji: "🟡", name: "金宝箱" }, { emoji: "🔵", name: "蓝宝箱" }, { emoji: "🟢", name: "绿宝箱" }, { emoji: "🔴", name: "红宝箱" }] }
+        ],
+        samplePrefix: "这条寻宝路线：",
+        takeaway: "无论选择的是物品、食物还是路线，只要一个结果由连续几步选择组成，而且每步都能自由搭配，就可以把每步的选法相乘。"
+      }
+    ];
+
+    let activeLevel = 0;
+    let selectedItems = [];
+    let expandedBranches = new Set();
+    let completed = new Set();
+
+    const choicesEl = document.querySelector("#choices");
+    const factorInputsEl = document.querySelector("#factor-inputs");
+    const sampleTextEl = document.querySelector("#sample-text");
+    const feedbackEl = document.querySelector("#feedback");
+    const treeList = document.querySelector("#tree-list");
+    const treeTotal = document.querySelector("#tree-total");
+    const treeObservation = document.querySelector("#tree-observation");
+    const treeResetButton = document.querySelector("#tree-reset");
+
+    function renderLevel() {
+      const level = levels[activeLevel];
+      selectedItems = level.steps.map(() => null);
+      expandedBranches = new Set();
+
+      document.querySelector("#level-label").textContent = level.label;
+      document.querySelector("#lesson-title").textContent = level.title;
+      document.querySelector("#lesson-description").textContent = level.description;
+      document.querySelector("#instruction-text").textContent = level.instruction;
+      document.querySelector("#takeaway-text").textContent = level.takeaway;
+      document.querySelector("#progress-badge").textContent = `探险 ${activeLevel + 1} / ${levels.length}`;
+      document.querySelector("#work-hint").textContent = `先数数每一步分别有几种选法，再把 ${level.steps.length} 步的数量乘起来。`;
+
+      document.querySelectorAll(".level-tab").forEach((tab, index) => {
+        tab.setAttribute("aria-pressed", String(index === activeLevel));
+      });
+
+      choicesEl.style.setProperty("--step-count", level.steps.length);
+      choicesEl.replaceChildren();
+      level.steps.forEach((step, stepIndex) => {
+        const group = document.createElement("section");
+        group.className = "choice-step";
+        group.setAttribute("aria-label", step.name);
+
+        const heading = document.createElement("div");
+        heading.className = "step-heading";
+        heading.innerHTML = `<span class="step-number">${stepIndex + 1}</span><span class="step-name"></span><span class="step-count">${step.items.length} 种</span>`;
+        heading.querySelector(".step-name").textContent = step.name;
+        group.append(heading);
+
+        const optionList = document.createElement("div");
+        optionList.className = "option-list";
+        step.items.forEach((item, itemIndex) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "option";
+          button.setAttribute("aria-pressed", "false");
+          button.innerHTML = `<span class="option-emoji" aria-hidden="true"></span><span></span>`;
+          button.querySelector(".option-emoji").textContent = item.emoji;
+          button.lastElementChild.textContent = item.name;
+          button.addEventListener("click", () => {
+            selectChoice(stepIndex, itemIndex);
+          });
+          optionList.append(button);
+        });
+        group.append(optionList);
+        choicesEl.append(group);
+      });
+
+      factorInputsEl.replaceChildren();
+      level.steps.forEach((step, index) => {
+        const group = document.createElement("label");
+        group.className = "factor-group";
+        const input = document.createElement("input");
+        input.className = "factor-input";
+        input.type = "number";
+        input.inputMode = "numeric";
+        input.min = "1";
+        input.max = "99";
+        input.required = true;
+        input.setAttribute("aria-label", `${step.name}有几种选法`);
+        input.dataset.factor = String(index);
+        group.append(input);
+        const caption = document.createElement("span");
+        caption.className = "step-count";
+        caption.textContent = `种${index < level.steps.length - 1 ? " ×" : ""}`;
+        group.append(caption);
+        factorInputsEl.append(group);
+      });
+
+      const times = document.createElement("span");
+      times.className = "multiply-sign";
+      times.textContent = "=";
+      times.setAttribute("aria-hidden", "true");
+      factorInputsEl.append(times);
+      const answer = document.createElement("input");
+      answer.className = "answer-input";
+      answer.type = "number";
+      answer.inputMode = "numeric";
+      answer.min = "1";
+      answer.required = true;
+      answer.setAttribute("aria-label", "乘积答案");
+      answer.id = "answer-input";
+      factorInputsEl.append(answer);
+
+      feedbackEl.textContent = "";
+      feedbackEl.className = "feedback";
+      updateSample();
+    }
+
+    function selectChoice(stepIndex, itemIndex) {
+      selectedItems[stepIndex] = itemIndex;
+      choicesEl.querySelectorAll(".choice-step").forEach((group, index) => {
+        group.querySelectorAll(".option").forEach((button, optionIndex) => {
+          button.setAttribute("aria-pressed", String(index === stepIndex && optionIndex === itemIndex));
+        });
+      });
+      updateSample();
+    }
+
+    function updateSample(randomize = false) {
+      const level = levels[activeLevel];
+      if (randomize) {
+        selectedItems = level.steps.map(step => Math.floor(Math.random() * step.items.length));
+        choicesEl.querySelectorAll(".choice-step").forEach((group, stepIndex) => {
+          group.querySelectorAll(".option").forEach((button, itemIndex) => {
+            button.setAttribute("aria-pressed", String(itemIndex === selectedItems[stepIndex]));
+          });
+        });
+      }
+
+      const hasAnySelection = selectedItems.some(item => item !== null);
+      if (!hasAnySelection) {
+        sampleTextEl.textContent = "点击上面的选项，试着亲手搭配一套。";
+      } else {
+        const parts = selectedItems.map((itemIndex, stepIndex) => {
+          if (itemIndex === null) return "还没选";
+          const item = level.steps[stepIndex].items[itemIndex];
+          return `${item.emoji} ${item.name}`;
+        });
+        sampleTextEl.replaceChildren();
+        const label = document.createElement("span");
+        label.textContent = level.samplePrefix;
+        const result = document.createElement("strong");
+        result.className = "sample-result";
+        result.textContent = parts.join("  →  ");
+        sampleTextEl.append(label, document.createElement("br"), result);
+      }
+
+      renderTree();
+    }
+
+    function renderTreeBranches(stepIndex, path = []) {
+      const level = levels[activeLevel];
+      const branches = document.createElement("ul");
+      branches.className = `tree-branches${stepIndex === 0 ? " is-root" : ""}${stepIndex === level.steps.length - 1 ? " is-leaf-list" : ""}`;
+
+      level.steps[stepIndex].items.forEach((item, itemIndex) => {
+        const branch = document.createElement("li");
+        branch.className = "tree-branch";
+        const branchPath = [...path, itemIndex];
+        const branchKey = branchPath.join(".");
+        const hasChildren = stepIndex + 1 < level.steps.length;
+        const isExpanded = hasChildren && expandedBranches.has(branchKey);
+        const branchHead = document.createElement("div");
+        branchHead.className = "tree-branch-head";
+        const node = document.createElement("button");
+        node.type = "button";
+        node.className = "tree-node";
+        if (stepIndex === level.steps.length - 1) node.classList.add("is-leaf");
+        node.setAttribute("aria-pressed", String(selectedItems[stepIndex] === itemIndex));
+        node.setAttribute("aria-label", `第 ${stepIndex + 1} 步：${item.name}`);
+        node.textContent = `${item.emoji} ${item.name}`;
+        node.addEventListener("click", () => selectChoice(stepIndex, itemIndex));
+        branchHead.append(node);
+
+        if (hasChildren) {
+          const toggle = document.createElement("button");
+          toggle.type = "button";
+          toggle.className = "tree-toggle";
+          toggle.setAttribute("aria-expanded", String(isExpanded));
+          toggle.setAttribute("aria-label", `${isExpanded ? "收起" : "展开"}${item.name}的下一层`);
+          toggle.textContent = isExpanded ? "−" : "+";
+          toggle.addEventListener("click", () => {
+            if (expandedBranches.has(branchKey)) {
+              expandedBranches.delete(branchKey);
+            } else {
+              expandedBranches.add(branchKey);
+            }
+            renderTree();
+          });
+          branchHead.append(toggle);
+        }
+        branch.append(branchHead);
+
+        if (hasChildren && !isExpanded) {
+          const note = document.createElement("div");
+          note.className = "tree-collapsed-note";
+          note.textContent = `下一步有 ${level.steps[stepIndex + 1].items.length} 种选择`;
+          branch.append(note);
+        } else if (isExpanded) {
+          branch.append(renderTreeBranches(stepIndex + 1, branchPath));
+        }
+        branches.append(branch);
+      });
+      return branches;
+    }
+
+    function renderTree() {
+      const level = levels[activeLevel];
+      const start = document.createElement("div");
+      start.className = "tree-start";
+      start.textContent = "🚩 起点";
+      treeList.replaceChildren(start, renderTreeBranches(0));
+
+      const factors = level.steps.map(step => step.items.length);
+      const total = factors.reduce((product, count) => product * count, 1);
+      const visibleLeaves = treeList.querySelectorAll(".tree-node.is-leaf").length;
+      treeResetButton.hidden = expandedBranches.size === 0;
+      if (visibleLeaves === total) {
+        treeObservation.textContent = `每条路线后面都有相同数量的选择，前一步不会改变下一步的选项数量。把每步的选法相乘：${factors.join(" × ")}。`;
+        treeTotal.textContent = `完整树一共有 ${total} 个结果。`;
+      } else {
+        treeObservation.textContent = "点击某个 +，只展开这条路线的下一步；其他路线保持不变。比较不同路线后面的选项数量，就能看出前一步的选择不会影响下一步。";
+        treeTotal.textContent = `目前能看到 ${visibleLeaves} / ${total} 个完整结果。`;
+      }
+    }
+
+    function resetTree() {
+      expandedBranches.clear();
+      renderTree();
+    }
+
+    function checkAnswer(event) {
+      event.preventDefault();
+      const level = levels[activeLevel];
+      const factorInputs = [...factorInputsEl.querySelectorAll(".factor-input")];
+      const values = factorInputs.map(input => Number(input.value));
+      const actualFactors = level.steps.map(step => step.items.length);
+      const incorrectFactor = values.findIndex((value, index) => value !== actualFactors[index]);
+
+      feedbackEl.className = "feedback";
+      if (incorrectFactor !== -1) {
+        feedbackEl.classList.add("try");
+        feedbackEl.textContent = `看看第 ${incorrectFactor + 1} 步：这一栏里一共有 ${actualFactors[incorrectFactor]} 个选项。再数一次试试！`;
+        factorInputs[incorrectFactor].focus();
+        return;
+      }
+
+      const product = actualFactors.reduce((total, value) => total * value, 1);
+      const answerInput = document.querySelector("#answer-input");
+      if (Number(answerInput.value) !== product) {
+        feedbackEl.classList.add("try");
+        feedbackEl.textContent = `每一步的数量都对了！现在按顺序相乘：${actualFactors.join(" × ")} 等于多少？`;
+        answerInput.focus();
+        return;
+      }
+
+      completed.add(activeLevel);
+      feedbackEl.classList.add("good");
+      feedbackEl.textContent = `太棒了！${actualFactors.join(" × ")} = ${product}。每一步都能搭配，所以把选法乘起来！`;
+      if (activeLevel < levels.length - 1) {
+        document.querySelector("#progress-badge").textContent = `已完成 ${completed.size} / ${levels.length}`;
+      } else {
+        document.querySelector("#progress-badge").textContent = `全部通关 ${completed.size} / ${levels.length} 🎉`;
+      }
+    }
+
+    document.querySelectorAll(".level-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        activeLevel = Number(tab.dataset.level);
+        renderLevel();
+      });
+    });
+    document.querySelector("#sample-button").addEventListener("click", () => updateSample(true));
+    treeResetButton.addEventListener("click", resetTree);
+    document.querySelector("#answer-form").addEventListener("submit", checkAnswer);
+    renderLevel();
+  </script>
+</body>
+</html>

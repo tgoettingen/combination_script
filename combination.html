@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8ff">
+  <title>组合小课堂 · 顺序换了，还是同一种吗？</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #20233d;
+      --muted: #727791;
+      --purple: #6b55e8;
+      --purple-dark: #4a37ba;
+      --lavender: #f0edff;
+      --mint: #e2f7ed;
+      --yellow: #fff3cc;
+      --line: #e8e9f2;
+      --shadow: 0 16px 45px rgba(48, 47, 93, .09);
+      font-family: ui-rounded, "Avenir Next", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 9% 0%, #ebe8ff 0, transparent 33rem),
+        radial-gradient(ellipse at 92% 24%, #e6f8f2 0, transparent 28rem),
+        #f7f8ff;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    .page { width: min(1050px, calc(100% - 36px)); margin: 0 auto; padding: 24px 0 48px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 27px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 850; letter-spacing: -.03em; }
+    .brand-mark { display: grid; width: 40px; height: 40px; place-items: center; border-radius: 14px; background: var(--purple); color: white; font-size: 22px; box-shadow: 0 7px 18px #6b55e844; }
+    .back-link { color: var(--purple-dark); font-size: 13px; font-weight: 800; text-decoration: none; }
+    .back-link:hover { text-decoration: underline; }
+    .hero { display: grid; grid-template-columns: 1.15fr .85fr; align-items: center; gap: 24px; margin-bottom: 20px; }
+    .eyebrow { color: var(--purple-dark); font-size: 13px; font-weight: 850; letter-spacing: .04em; }
+    h1 { margin: 10px 0 11px; font-size: clamp(34px, 5vw, 55px); line-height: 1.08; letter-spacing: -.05em; }
+    h1 span { color: var(--purple); }
+    .hero-copy { max-width: 580px; margin: 0; color: var(--muted); line-height: 1.75; }
+    .hero-card { padding: 19px 22px; border: 1px solid white; border-radius: 22px; background: linear-gradient(135deg, white, var(--lavender)); box-shadow: var(--shadow); }
+    .hero-card p { margin: 0; }
+    .hero-card-label { color: var(--muted); font-size: 13px; font-weight: 750; }
+    .hero-equation { margin-top: 6px !important; color: var(--purple-dark); font-size: clamp(25px, 3.5vw, 34px); font-weight: 900; }
+    .hero-note { margin-top: 6px !important; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .panel { margin-top: 18px; padding: 22px; border: 1px solid #ececf4; border-radius: 22px; background: white; box-shadow: var(--shadow); }
+    .panel-heading { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 15px; }
+    .step-number { display: grid; flex: 0 0 31px; width: 31px; height: 31px; place-items: center; border-radius: 10px; background: var(--yellow); color: #795b00; font-weight: 900; }
+    h2 { margin: 1px 0 4px; font-size: clamp(19px, 3vw, 25px); letter-spacing: -.03em; }
+    .panel-intro { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .fruit-options { display: flex; flex-wrap: wrap; gap: 9px; }
+    .fruit-option { position: relative; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 9px 13px; border: 1px solid var(--line); border-radius: 14px; background: white; cursor: pointer; font-weight: 800; transition: .16s ease; }
+    .fruit-option:hover { border-color: #bfb6ff; transform: translateY(-1px); }
+    .fruit-option[aria-pressed="true"] { border-color: var(--purple); background: var(--lavender); color: var(--purple-dark); }
+    .fruit-emoji { font-size: 22px; }
+    .fruit-step { min-width: 18px; color: var(--purple); font-size: 11px; font-weight: 900; }
+    .selection-status { min-height: 24px; margin: 10px 0; color: var(--muted); font-size: 13px; font-weight: 700; }
+    .selection-result { padding: 12px 14px; border-radius: 13px; background: #f4f2ff; color: var(--purple-dark); font-weight: 800; line-height: 1.6; }
+    .selection-result strong { color: var(--ink); }
+    .tree-controls { display: flex; align-items: center; gap: 9px; margin-bottom: 11px; }
+    .tree-help { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .tree-diagram { max-height: min(55vh, 390px); overflow: auto; padding: 5px 2px 9px; }
+    .tree-root { display: inline-flex; padding: 7px 11px; border: 1px solid #e8e4ff; border-radius: 10px; background: #f4f2ff; color: var(--purple-dark); font-size: 12px; font-weight: 850; }
+    .tree-branches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
+    .tree-branch { min-width: 0; padding: 8px; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+    .branch-head { display: flex; align-items: center; gap: 5px; }
+    .tree-node { min-width: 0; padding: 6px 7px; border: 1px solid #e8e9f2; border-radius: 9px; background: #f8f8fc; cursor: pointer; font-size: 12px; font-weight: 750; line-height: 1.35; text-align: left; }
+    .tree-node:hover { border-color: #bfb6ff; }
+    .tree-node[aria-pressed="true"] { border-color: var(--purple); background: var(--lavender); color: var(--purple-dark); }
+    .branch-head .tree-node { flex: 1; }
+    .tree-toggle { display: grid; flex: 0 0 25px; width: 25px; height: 25px; place-items: center; border: 1px solid #e1e2ec; border-radius: 8px; background: white; color: var(--purple-dark); cursor: pointer; font-size: 15px; font-weight: 900; }
+    .tree-toggle:hover { border-color: #bfb6ff; background: var(--lavender); }
+    .second-choices { display: grid; grid-template-columns: 1fr; gap: 5px; margin: 7px 0 0 9px; padding: 0 0 0 9px; border-left: 1px solid #d8d6e8; list-style: none; }
+    .second-choices[hidden] { display: none; }
+    .math-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .math-card { padding: 13px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .math-label { color: var(--muted); font-size: 12px; font-weight: 750; }
+    .math-value { display: block; margin: 5px 0; color: var(--purple-dark); font-size: 21px; font-weight: 900; }
+    .math-note { color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .pair-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 13px; }
+    .pair-item { padding: 9px 10px; border-radius: 11px; background: #f7f8fc; color: #51556f; font-size: 13px; font-weight: 750; text-align: center; }
+    .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 13px; }
+    .compare-item { padding: 12px; border-radius: 13px; background: #f7f8fc; line-height: 1.55; }
+    .compare-item strong { display: block; margin-bottom: 3px; }
+    .compare-item span { color: var(--muted); font-size: 12px; }
+    .more-examples { margin-top: 20px; }
+    .more-examples h3 { margin: 0 0 5px; font-size: 18px; }
+    .examples-intro { margin: 0 0 11px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .example-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .example-card { min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .example-label { margin: 0 0 5px; color: var(--purple); font-size: 11px; font-weight: 850; letter-spacing: .06em; }
+    .example-card h4 { margin: 0 0 6px; font-size: 15px; }
+    .example-card > p:not(.example-label) { margin: 0 0 9px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .example-equation { display: block; margin: 8px 0; color: var(--purple-dark); font-size: 17px; font-weight: 900; }
+    .example-explanation { margin: 0 0 8px !important; color: #51556f !important; }
+    .example-details { margin-top: 9px; }
+    .example-details summary { color: var(--purple-dark); cursor: pointer; font-size: 12px; font-weight: 800; }
+    .example-pairs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-top: 8px; }
+    .example-pair { padding: 6px 4px; border-radius: 8px; background: #f7f8fc; color: #51556f; font-size: 11px; font-weight: 700; text-align: center; }
+    .order-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .quiz { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin-top: 13px; padding: 13px; border-radius: 14px; background: var(--mint); }
+    .quiz-question { flex: 1 1 240px; font-size: 13px; font-weight: 750; line-height: 1.55; }
+    .quiz-equation { display: block; color: #26714f; font-size: 15px; font-weight: 900; }
+    .quiz input { width: 70px; height: 40px; border: 1px solid #bfdcca; border-radius: 10px; text-align: center; font-weight: 850; }
+    .quiz button { padding: 10px 13px; border: 0; border-radius: 10px; background: #258257; color: white; cursor: pointer; font-weight: 800; }
+    .quiz-feedback { flex-basis: 100%; min-height: 18px; margin: 0; color: #26714f; font-size: 12px; font-weight: 750; }
+    footer { padding-top: 17px; color: #9296aa; text-align: center; font-size: 12px; }
+    @media (max-width: 760px) {
+      .hero { grid-template-columns: 1fr; gap: 15px; }
+      .tree-branches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .math-row { grid-template-columns: 1fr; }
+      .example-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .page { width: min(100% - 22px, 1050px); padding-top: 15px; }
+      .panel { padding: 17px 14px; border-radius: 18px; }
+      .topbar { margin-bottom: 20px; }
+      .top-note { max-width: 135px; text-align: right; line-height: 1.4; }
+      .tree-branches { grid-template-columns: 1fr; }
+      .pair-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .compare { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span><span>组合小课堂</span></div>
+      <a class="back-link" href="index.html">回到乘法探险队 ↗</a>
+    </header>
+
+    <section class="hero" aria-labelledby="main-title">
+      <div>
+        <div class="eyebrow">数学探险 · 组合专题</div>
+        <h1 id="main-title">顺序换了，<br><span>还是同一种吗？</span></h1>
+        <p class="hero-copy">组合就是从一些东西里挑出几样，组成一组。关键问题是：调换挑选顺序，会不会变成新的结果？来用水果沙拉找答案。</p>
+      </div>
+      <aside class="hero-card" aria-label="两种水果组合的计算示例">
+        <p class="hero-card-label">4种水果，选2种；先把顺序也算进去</p>
+        <p class="hero-equation">4 × 3 ÷ 2 = 6</p>
+        <p class="hero-note">乘起来数选法，再除掉重复的顺序。</p>
+      </aside>
+    </section>
+
+    <section class="panel" aria-labelledby="choose-title">
+      <div class="panel-heading">
+        <span class="step-number">1</span>
+        <div>
+          <h2 id="choose-title">亲手选两种水果</h2>
+          <p class="panel-intro">依次点击两种不同的水果。先点的就是第一步，后点的是第二步。</p>
+        </div>
+      </div>
+      <div class="fruit-options" id="fruit-options" aria-label="选择两种水果"></div>
+      <p class="selection-status" id="selection-status" aria-live="polite"></p>
+      <div class="selection-result" id="selection-result" aria-live="polite">按顺序点两种不同的水果，看看换个顺序会怎样。</div>
+    </section>
+
+    <section class="panel" aria-labelledby="tree-title">
+      <div class="panel-heading">
+        <span class="step-number">2</span>
+        <div>
+          <h2 id="tree-title">展开选择树，找出重复</h2>
+          <p class="panel-intro">先选4种水果中的一种，再从剩下3种里选第二种。每个 + / − 只展开或收起这一支。</p>
+        </div>
+      </div>
+      <div class="tree-controls"><p class="tree-help">例如：苹果 → 香蕉 和 香蕉 → 苹果，是两条先后顺序不同的路线，却是同一组水果。</p></div>
+      <div class="tree-diagram" id="tree-diagram" aria-label="选择两种水果的树形图"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="math-title">
+      <div class="panel-heading">
+        <span class="step-number">3</span>
+        <div>
+          <h2 id="math-title">用乘法数，再把重复去掉</h2>
+          <p class="panel-intro">先把每一种“先后选法”都数出来。每一组水果会因为先后顺序不同而出现两次。</p>
+        </div>
+      </div>
+      <div class="math-row">
+        <div class="math-card">
+          <span class="math-label">按顺序选</span>
+          <strong class="math-value">4 × 3 = 12</strong>
+          <span class="math-note">第一种有4种选法；选过一种后，第二种还剩3种。</span>
+        </div>
+        <div class="math-card">
+          <span class="math-label">一组水果被数了几次？</span>
+          <strong class="math-value">2 次</strong>
+          <span class="math-note">苹果→香蕉、香蕉→苹果，实际上是同一份沙拉。</span>
+        </div>
+        <div class="math-card">
+          <span class="math-label">不看顺序的组合数</span>
+          <strong class="math-value">12 ÷ 2 = 6</strong>
+          <span class="math-note">所以：4 × 3 ÷ 2 = 6 种水果组合。</span>
+        </div>
+      </div>
+      <div class="pair-list" id="pair-list" aria-label="六种不同的水果组合"></div>
+      <div class="compare">
+        <div class="compare-item"><strong>水果沙拉：组合</strong><span>苹果 + 香蕉和香蕉 + 苹果一样，不用分先后。</span></div>
+        <div class="compare-item"><strong>比赛领奖：顺序不同</strong><span>小明第一、小红第二，和小红第一、小明第二，是不同结果。</span></div>
+      </div>
+      <section class="more-examples" aria-labelledby="more-examples-title">
+        <h3 id="more-examples-title">再看两个组合例子</h3>
+        <p class="examples-intro">每次先用乘法数“有先后的选法”，再看看同一组东西被重复数了几次。</p>
+        <div class="example-grid">
+          <article class="example-card" aria-labelledby="pair-example-title">
+            <p class="example-label">例子一 · 选 2 个</p>
+            <h4 id="pair-example-title">从 6 位同学中选 2 位做搭档</h4>
+            <p>只看哪两位成为搭档，不看谁先被选中；每位同学不能和自己搭档。</p>
+            <strong class="example-equation">6 × 5 ÷ 2 = 15 对</strong>
+            <p class="example-explanation">先后选有 6 × 5 = 30 种。每一对搭档会被数两次，所以 30 ÷ 2 = 15 对。</p>
+            <details class="example-details">
+              <summary>展开看看这 15 对</summary>
+              <div class="example-pairs" id="student-pairs" aria-label="15种同学搭档"></div>
+            </details>
+          </article>
+          <article class="example-card" aria-labelledby="team-example-title">
+            <p class="example-label">例子二 · 选 3 个</p>
+            <h4 id="team-example-title">从 4 位同学中选 3 位组成科学小队</h4>
+            <p>小队只看有哪些成员，不分队长，也不安排先后顺序。</p>
+            <strong class="example-equation">4 × 3 × 2 ÷ (3 × 2 × 1) = 4 队</strong>
+            <p class="example-explanation">先后选有 24 种；同一队的 3 位成员可以有 6 种选人顺序，因此 24 ÷ 6 = 4 队。</p>
+            <details class="example-details">
+              <summary>展开看一支小队的 6 种选人顺序</summary>
+              <div class="example-pairs order-list" id="team-orders" aria-label="一支三人小队的6种选人顺序"></div>
+            </details>
+            <details class="example-details">
+              <summary>展开看看这 4 支小队</summary>
+              <div class="example-pairs" id="student-teams" aria-label="4种科学小队组合"></div>
+            </details>
+          </article>
+        </div>
+      </section>
+      <form class="quiz" id="quiz-form">
+        <label class="quiz-question" for="quiz-answer">
+          小挑战：5种冰淇淋配料里选2种，搭配有多少种？
+          <span class="quiz-equation">5 × 4 ÷ 2 = ?</span>
+        </label>
+        <input id="quiz-answer" type="number" min="0" inputmode="numeric" required aria-label="组合数量答案">
+        <button type="submit">检查</button>
+        <p class="quiz-feedback" id="quiz-feedback" aria-live="polite"></p>
+      </form>
+    </section>
+    <footer>先用乘法数出所有先后选法，再除掉重复的顺序 ✨</footer>
+  </main>
+
+  <script>
+    const fruits = [
+      { emoji: "🍎", name: "苹果" },
+      { emoji: "🍌", name: "香蕉" },
+      { emoji: "🍊", name: "橙子" },
+      { emoji: "🍇", name: "葡萄" }
+    ];
+    let selectedFruitIndices = [];
+    const fruitOptions = document.querySelector("#fruit-options");
+    const selectionStatus = document.querySelector("#selection-status");
+    const selectionResult = document.querySelector("#selection-result");
+    const treeDiagram = document.querySelector("#tree-diagram");
+    const pairList = document.querySelector("#pair-list");
+
+    function chooseFruit(index) {
+      if (selectedFruitIndices.length === 2) {
+        selectedFruitIndices = [index];
+      } else if (selectedFruitIndices.includes(index)) {
+        selectedFruitIndices = selectedFruitIndices.filter(selectedIndex => selectedIndex !== index);
+      } else {
+        selectedFruitIndices.push(index);
+      }
+      updateSelection();
+    }
+
+    function updateSelection() {
+      fruitOptions.querySelectorAll(".fruit-option").forEach((button, index) => {
+        const selectedPosition = selectedFruitIndices.indexOf(index);
+        button.setAttribute("aria-pressed", String(selectedPosition !== -1));
+        button.querySelector(".fruit-step").textContent = selectedPosition === -1 ? "" : `第${selectedPosition + 1}步`;
+      });
+
+      treeDiagram.querySelectorAll(".tree-node").forEach(button => {
+        const first = Number(button.dataset.first);
+        const second = button.dataset.second === undefined ? null : Number(button.dataset.second);
+        const isSelected = second === null
+          ? selectedFruitIndices[0] === first
+          : selectedFruitIndices[0] === first && selectedFruitIndices[1] === second;
+        button.setAttribute("aria-pressed", String(isSelected));
+      });
+
+      if (selectedFruitIndices.length === 0) {
+        selectionStatus.textContent = "还没有选水果。";
+        selectionResult.textContent = "按顺序点两种不同的水果，看看换个顺序会怎样。";
+      } else if (selectedFruitIndices.length === 1) {
+        const first = fruits[selectedFruitIndices[0]];
+        selectionStatus.textContent = `第一步选了 ${first.emoji} ${first.name}；再选一种不同的水果。`;
+        selectionResult.textContent = "还差一步，就能比较这组水果的两种先后顺序。";
+      } else {
+        const [first, second] = selectedFruitIndices.map(index => fruits[index]);
+        selectionStatus.textContent = `你的先后选择：${first.name}，再选${second.name}。`;
+        selectionResult.innerHTML = "";
+        const text = document.createElement("strong");
+        text.textContent = `${first.emoji} ${first.name} + ${second.emoji} ${second.name}`;
+        const explanation = document.createElement("span");
+        explanation.textContent = ` = ${second.emoji} ${second.name} + ${first.emoji} ${first.name}。顺序反过来，还是同一种组合！`;
+        selectionResult.append(text, explanation);
+      }
+    }
+
+    function renderTree() {
+      const root = document.createElement("div");
+      root.className = "tree-root";
+      root.textContent = "第一步：先选一种水果";
+      const branches = document.createElement("ul");
+      branches.className = "tree-branches";
+
+      fruits.forEach((firstFruit, firstIndex) => {
+        const branch = document.createElement("li");
+        branch.className = "tree-branch";
+        const head = document.createElement("div");
+        head.className = "branch-head";
+        const firstButton = document.createElement("button");
+        firstButton.type = "button";
+        firstButton.className = "tree-node";
+        firstButton.dataset.first = String(firstIndex);
+        firstButton.textContent = `${firstFruit.emoji} ${firstFruit.name}`;
+        firstButton.setAttribute("aria-label", `第一步选${firstFruit.name}`);
+        firstButton.setAttribute("aria-pressed", "false");
+        firstButton.addEventListener("click", () => chooseFruit(firstIndex));
+
+        const toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "tree-toggle";
+        toggle.textContent = "+";
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.setAttribute("aria-label", `展开先选${firstFruit.name}后可选的水果`);
+
+        const secondChoices = document.createElement("ul");
+        secondChoices.className = "second-choices";
+        secondChoices.hidden = true;
+        fruits.forEach((secondFruit, secondIndex) => {
+          if (firstIndex === secondIndex) return;
+          const leaf = document.createElement("li");
+          const secondButton = document.createElement("button");
+          secondButton.type = "button";
+          secondButton.className = "tree-node";
+          secondButton.dataset.first = String(firstIndex);
+          secondButton.dataset.second = String(secondIndex);
+          secondButton.textContent = `${secondFruit.emoji} ${secondFruit.name}`;
+          secondButton.setAttribute("aria-label", `先选${firstFruit.name}，再选${secondFruit.name}`);
+          secondButton.setAttribute("aria-pressed", "false");
+          secondButton.addEventListener("click", () => {
+            selectedFruitIndices = [firstIndex, secondIndex];
+            updateSelection();
+          });
+          leaf.append(secondButton);
+          secondChoices.append(leaf);
+        });
+
+        toggle.addEventListener("click", () => {
+          const isExpanded = toggle.getAttribute("aria-expanded") === "true";
+          toggle.setAttribute("aria-expanded", String(!isExpanded));
+          toggle.textContent = isExpanded ? "+" : "−";
+          toggle.setAttribute("aria-label", `${isExpanded ? "展开" : "收起"}先选${firstFruit.name}后可选的水果`);
+          secondChoices.hidden = isExpanded;
+        });
+        head.append(firstButton, toggle);
+        branch.append(head, secondChoices);
+        branches.append(branch);
+      });
+      treeDiagram.replaceChildren(root, branches);
+    }
+
+    function renderPairs() {
+      for (let firstIndex = 0; firstIndex < fruits.length; firstIndex += 1) {
+        for (let secondIndex = firstIndex + 1; secondIndex < fruits.length; secondIndex += 1) {
+          const pair = document.createElement("div");
+          pair.className = "pair-item";
+          pair.textContent = `${fruits[firstIndex].emoji} ${fruits[firstIndex].name} + ${fruits[secondIndex].emoji} ${fruits[secondIndex].name}`;
+          pairList.append(pair);
+        }
+      }
+    }
+
+    function appendExampleItem(container, label) {
+      const item = document.createElement("span");
+      item.className = "example-pair";
+      item.textContent = label;
+      container.append(item);
+    }
+
+    function renderExtraExamples() {
+      const studentNames = ["小雨", "小林", "小安", "小禾", "小乐", "小星"];
+      const studentPairs = document.querySelector("#student-pairs");
+      for (let firstIndex = 0; firstIndex < studentNames.length; firstIndex += 1) {
+        for (let secondIndex = firstIndex + 1; secondIndex < studentNames.length; secondIndex += 1) {
+          appendExampleItem(studentPairs, `${studentNames[firstIndex]} + ${studentNames[secondIndex]}`);
+        }
+      }
+
+      const teamNames = ["小禾", "小雨", "小星", "小树"];
+      const studentTeams = document.querySelector("#student-teams");
+      for (let firstIndex = 0; firstIndex < teamNames.length; firstIndex += 1) {
+        for (let secondIndex = firstIndex + 1; secondIndex < teamNames.length; secondIndex += 1) {
+          for (let thirdIndex = secondIndex + 1; thirdIndex < teamNames.length; thirdIndex += 1) {
+            appendExampleItem(studentTeams, `${teamNames[firstIndex]} + ${teamNames[secondIndex]} + ${teamNames[thirdIndex]}`);
+          }
+        }
+      }
+
+      const teamOrders = document.querySelector("#team-orders");
+      for (let firstIndex = 0; firstIndex < 3; firstIndex += 1) {
+        for (let secondIndex = 0; secondIndex < 3; secondIndex += 1) {
+          for (let thirdIndex = 0; thirdIndex < 3; thirdIndex += 1) {
+            if (firstIndex === secondIndex || firstIndex === thirdIndex || secondIndex === thirdIndex) continue;
+            appendExampleItem(teamOrders, `${teamNames[firstIndex]} → ${teamNames[secondIndex]} → ${teamNames[thirdIndex]}`);
+          }
+        }
+      }
+    }
+
+    fruits.forEach((fruit, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "fruit-option";
+      button.setAttribute("aria-pressed", "false");
+      button.innerHTML = "<span class=\"fruit-emoji\" aria-hidden=\"true\"></span><span></span><span class=\"fruit-step\"></span>";
+      button.querySelector(".fruit-emoji").textContent = fruit.emoji;
+      button.querySelectorAll("span")[1].textContent = fruit.name;
+      button.addEventListener("click", () => chooseFruit(index));
+      fruitOptions.append(button);
+    });
+
+    renderTree();
+    renderPairs();
+    renderExtraExamples();
+    updateSelection();
+
+    document.querySelector("#quiz-form").addEventListener("submit", event => {
+      event.preventDefault();
+      const answer = Number(document.querySelector("#quiz-answer").value);
+      const feedback = document.querySelector("#quiz-feedback");
+      feedback.textContent = answer === 10
+        ? "答对了！先有5种选择，再有4种；每组算了2次，所以 5 × 4 ÷ 2 = 10 种。"
+        : "再试试：先算 5 × 4，得到有顺序的选法，再除以每组重复的2种顺序。";
+    });
+  </script>
+</body>
+</html>
